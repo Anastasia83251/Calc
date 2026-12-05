@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Классический Калькулятор</title>
+    <style>
+        /* Общие стили для всей страницы */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Классический градиентный фон в бежевых тонах */
+            background: linear-gradient(135deg, #d4a574 0%, #e8d4b8 50%, #c9a876 100%);
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+
+        /* Контейнер калькулятора */
+        .calculator {
+            width: 360px;
+            background: linear-gradient(145deg, #f5e6d3, #e8d4b8);
+            border-radius: 25px;
+            padding: 25px;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.3),
+                inset 0 2px 10px rgba(255, 255, 255, 0.5);
+            border: 3px solid #c9a876;
+        }
+
+        /* Заголовок калькулятора */
+        .calculator-header {
+            text-align: center;
+            color: #5a4a3a;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Дисплей для отображения выражения и результата */
+        .display {
+            background: linear-gradient(145deg, #2c2416, #3d3426);
+            color: #f5e6d3;
+            font-size: 2rem;
+            text-align: right;
+            padding: 20px 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 90px;
+            word-wrap: break-word;
+            word-break: break-all;
+            overflow: hidden;
+            box-shadow: 
+                inset 0 4px 15px rgba(0, 0, 0, 0.5),
+                0 2px 5px rgba(255, 255, 255, 0.3);
+            border: 2px solid #5a4a3a;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Сетка кнопок */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        /* Базовый стиль для всех кнопок */
+        button {
+            padding: 20px 0;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: linear-gradient(145deg, #f5e6d3, #e8d4b8);
+            color: #5a4a3a;
+            font-weight: bold;
+            font-family: 'Georgia', serif;
+            transition: all 0.15s ease;
+            box-shadow: 
+                0 4px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 3px rgba(255, 255, 255, 0.8);
+            border: 2px solid #c9a876;
+        }
+
+        /* Эффект при наведении на кнопку */
+        button:hover {
+            background: linear-gradient(145deg, #e8d4b8, #d4c4a8);
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.25),
+                inset 0 1px 3px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Эффект при нажатии на кнопку */
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.2),
+                inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Стиль для кнопок операторов */
+        .operator {
+            background: linear-gradient(145deg, #d4a574, #c9a876);
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .operator:hover {
+            background: linear-gradient(145deg, #c9a876, #b89866);
+        }
+
+        /* Стиль для кнопки возведения в степень */
+        .power {
+            background: linear-gradient(145deg, #a67c52, #8b6342);
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .power:hover {
+            background: linear-gradient(145deg, #8b6342, #7a5232);
+        }
+
+        /* Стиль для кнопки процента */
+        .percent {
+            background: linear-gradient(145deg, #b8956a, #a67c52);
+            color: #fff;
+        }
+
+        .percent:hover {
+            background: linear-gradient(145deg, #a67c52, #946a42);
+        }
+
+        /* Стиль для кнопки равно */
+        .equals {
+            background: linear-gradient(145deg, #6b8e23, #556b2f);
+            color: #fff;
+            grid-column: span 2;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .equals:hover {
+            background: linear-gradient(145deg, #556b2f, #4a5d28);
+        }
+
+        /* Стиль для кнопки очистки */
+        .clear {
+            background: linear-gradient(145deg, #cd5c5c, #b22222);
+            color: #fff;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .clear:hover {
+            background: linear-gradient(145deg, #b22222, #8b0000);
+        }
+
+        /* Стиль для кнопки ноль (занимает 2 колонки) */
+        .zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <!-- Заголовок калькулятора -->
+    <div class="calculator-header">КАЛЬКУЛЯТОР</div>
+    
+    <!-- Дисплей для отображения выражения -->
+    <div class="display" id="display">0</div>
+    
+    <!-- Сетка кнопок -->
+    <div class="buttons">
+        <!-- Первый ряд: очистка, удаление, степень, деление -->
+        <button class="clear" data-action="clear">C</button>
+        <button data-action="back">⌫</button>
+        <button class="power" data-value="^">x^y</button>
+        <button class="operator" data-value="/">÷</button>
+
+        <!-- Второй ряд: цифры 7, 8, 9, умножение -->
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="operator" data-value="*">×</button>
+
+        <!-- Третий ряд: цифры 4, 5, 6, вычитание -->
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="operator" data-value="-">−</button>
+
+        <!-- Четвертый ряд: цифры 1, 2, 3, сложение -->
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="operator" data-value="+">+</button>
+
+        <!-- Пятый ряд: процент, 0, десятичная точка, равно -->
+        <button class="percent" data-action="percent">%</button>
+        <button class="zero" data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="equals" data-action="equals">=</button>
+    </div>
+</div>
+
+<script>
+    // Получаем элемент дисплея
+    const display = document.getElementById('display');
+    
+    // Переменная для хранения текущего выражения
+    let expression = '';
+
+    /**
+     * Функция обновления дисплея
+     * Отображает текущее выражение или '0', если выражение пустое
+     */
+    function updateDisplay() {
+        display.textContent = expression || '0';
+    }
+
+    /**
+     * Функция добавления значения в выражение
+     * @param {string} val - Значение для добавления (цифра, оператор, точка)
+     */
+    function appendValue(val) {
+        // Список операторов для проверки
+        const operators = ['+', '-', '*', '/', '^'];
+        const lastChar = expression.slice(-1);
+        
+        // Запрещаем два оператора подряд (заменяем последний)
+        if (operators.includes(val) && operators.includes(lastChar)) {
+            expression = expression.slice(0, -1) + val;
+        } 
+        // Запрещаем несколько точек в одном числе
+        else if (val === '.') {
+            // Находим последнее число в выражении
+            const lastNumber = expression.split(/[\+\-\*\/\^]/).pop();
+            // Если в последнем числе уже есть точка, не добавляем
+            if (!lastNumber.includes('.')) {
+                expression += val;
+            }
+        } 
+        // Запрещаем начинать выражение с оператора (кроме минуса)
+        else if (operators.includes(val) && expression === '' && val !== '-') {
+            return;
+        } 
+        // Обычное добавление значения
+        else {
+            expression += val;
+        }
+        
+        updateDisplay();
+    }
+
+    /**
+     * Функция полной очистки выражения
+     */
+    function clearAll() {
+        expression = '';
+        updateDisplay();
+    }
+
+    /**
+     * Функция удаления последнего символа
+     */
+    function backspace() {
+        expression = expression.slice(0, -1);
+        updateDisplay();
+    }
+
+    /**
+     * Функция вычисления процента
+     * Преобразует последнее число в процент от предыдущего
+     */
+    function calculatePercent() {
+        if (!expression) return;
+        
+        // Разделяем выражение на части
+        const parts = expression.split(/([\+\-\*\/])/);
+        
+        // Если есть хотя бы оператор и число после него
+        if (parts.length >= 3) {
+            const lastNumber = parseFloat(parts[parts.length - 1]);
+            const previousNumber = parseFloat(parts[parts.length - 3]);
+            
+            // Вычисляем процент
+            if (!isNaN(lastNumber) && !isNaN(previousNumber)) {
+                const percentValue = (previousNumber * lastNumber) / 100;
+                parts[parts.length - 1] = String(percentValue);
+                expression = parts.join('');
+                updateDisplay();
+            }
+        }
+    }
+
+    /**
+     * Функция вычисления результата выражения
+     * Поддерживает базовые операции, возведение в степень и дробные числа
+     */
+    function calculate() {
+        if (!expression) return;
+        
+        try {
+            // Проверяем, что выражение содержит только допустимые символы
+            if (!/^[-+*/^.\d\s]+$/.test(expression)) {
+                throw new Error('Недопустимые символы');
+            }
+            
+            // Заменяем символ степени ^ на Math.pow()
+            // Обрабатываем возведение в степень
+            let processedExpression = expression.replace(/(\d+\.?\d*)\^(\d+\.?\d*)/g, 
+                function(match, base, exponent) {
+                    return 'Math.pow(' + base + ',' + exponent + ')';
+                }
+            );
+            
+            // Вычисляем результат с помощью Function constructor
+            const result = Function('"use strict"; return (' + processedExpression + ')')();
+            
+            // Проверяем, что результат является конечным числом
+            if (!isFinite(result)) {
+                throw new Error('Ошибка вычисления');
+            }
+            
+            // Округляем результат до 10 знаков после запятой для избежания ошибок с плавающей точкой
+            expression = String(Math.round(result * 1e10) / 1e10);
+            updateDisplay();
+        } catch (e) {
+            // В случае ошибки показываем сообщение
+            display.textContent = 'Ошибка';
+            expression = '';
+        }
+    }
+
+    // Обработчики кликов для всех кнопок
+    document.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const value = btn.dataset.value;      // Значение кнопки (цифра или оператор)
+            const action = btn.dataset.action;    // Действие кнопки (clear, back, equals, percent)
+            
+            // Если кнопка содержит значение, добавляем его в выражение
+            if (value !== undefined) {
+                appendValue(value);
+            } 
+            // Иначе выполняем соответствующее действие
+            else if (action === 'clear') {
+                clearAll();
+            } 
+            else if (action === 'back') {
+                backspace();
+            } 
+            else if (action === 'equals') {
+                calculate();
+            }
+            else if (action === 'percent') {
+                calculatePercent();
+            }
+        });
+    });
+
+    // Поддержка ввода с клавиатуры
+    document.addEventListener('keydown', (e) => {
+        const key = e.key;
+        
+        // Цифры и основные операторы
+        if (/[\d+\-*/.]/.test(key)) {
+            appendValue(key);
+        } 
+        // Возведение в степень (^)
+        else if (key === '^') {
+            appendValue('^');
+        } 
+        // Процент (%)
+        else if (key === '%') {
+            calculatePercent();
+        } 
+        // Вычисление результата (Enter или =)
+        else if (key === 'Enter' || key === '=') {
+            e.preventDefault(); // Предотвращаем стандартное поведение
+            calculate();
+        } 
+        // Удаление последнего символа (Backspace)
+        else if (key === 'Backspace') {
+            backspace();
+        } 
+        // Полная очистка (Escape)
+        else if (key === 'Escape') {
+            clearAll();
+        }
+    });
+</script>
+
+</body>
+</html>
