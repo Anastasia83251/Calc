@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Форма обратной связи</title>
+<style>
+  :root {
+    /* Светлая тема — спокойная бежевая гамма */
+    --bg: #f5efe6;
+    --bg-card: #fdfaf4;
+    --bg-input: #fffdf9;
+    --border: #d9cbb4;
+    --border-focus: #b39b74;
+    --text: #4a4034;
+    --text-soft: #8a7d68;
+    --accent: #a8845c;
+    --accent-hover: #8f6c46;
+    --accent-text: #fdfaf4;
+    --error: #b0524a;
+    --error-bg: #f9e9e7;
+    --success: #6d8a5b;
+    --success-bg: #edf3e8;
+    --shadow: 0 6px 24px rgba(120, 100, 70, 0.12);
+    --theme-btn-bg: #efe6d6;
+  }
+
+  [data-theme="dark"] {
+    /* Тёмная тема — тёплый тёмно-бежевый */
+    --bg: #2b2620;
+    --bg-card: #363028;
+    --bg-input: #423a30;
+    --border: #57493a;
+    --border-focus: #b39b74;
+    --text: #ece4d6;
+    --text-soft: #b3a48e;
+    --accent: #c9a97e;
+    --accent-hover: #dcbd95;
+    --accent-text: #2b2620;
+    --error: #e08a82;
+    --error-bg: #4a332f;
+    --success: #9cb87f;
+    --success-bg: #3a4230;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    --theme-btn-bg: #4a4034;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 36px;
+    width: 100%;
+    max-width: 460px;
+    transition: background 0.3s ease, border-color 0.3s ease;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: normal;
+    letter-spacing: 0.5px;
+  }
+
+  .theme-toggle {
+    background: var(--theme-btn-bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background 0.3s ease;
+  }
+  .theme-toggle:hover { transform: rotate(15deg) scale(1.05); }
+
+  .subtitle {
+    color: var(--text-soft);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .field { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-input);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(168, 132, 92, 0.15);
+  }
+
+  input.invalid, textarea.invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(176, 82, 74, 0.12);
+  }
+
+  textarea { resize: vertical; min-height: 110px; }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+
+  .error-msg {
+    font-size: 12px;
+    color: var(--error);
+    background: var(--error-bg);
+    border-radius: 6px;
+    padding: 5px 10px;
+    margin-top: 5px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 20px 0;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+  }
+  .btn:hover { background: var(--accent-hover); }
+  .btn:active { transform: scale(0.985); }
+
+  /* Общее сообщение о статусе отправки */
+  .status {
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+  .status.visible { display: block; }
+  .status.error { background: var(--error-bg); color: var(--error); }
+  .status.success { background: var(--success-bg); color: var(--success); }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <div class="card-header">
+    <h1>Обратная связь</h1>
+    <button type="button" class="theme-toggle" id="themeToggle" title="Переключить тему" aria-label="Переключить тему">🌙</button>
+  </div>
+  <p class="subtitle">Будем рады вашему сообщению</p>
+
+  <form id="feedbackForm" novalidate>
+
+    <div class="field">
+      <label for="name">Имя</label>
+      <input type="text" id="name" name="name" placeholder="Ваше имя" autocomplete="name">
+      <div class="error-msg" id="nameError"></div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="text" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+      <div class="error-msg" id="emailError"></div>
+    </div>
+
+    <div class="field">
+      <label for="message">Сообщение</label>
+      <textarea id="message" name="message" placeholder="Напишите ваше сообщение (минимум 15 символов)"></textarea>
+      <div class="hint" id="charHint">Символов: 0 / 15</div>
+      <div class="error-msg" id="messageError"></div>
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="consent">
+      <span>Согласен на обработку данных</span>
+    </label>
+
+    <button type="submit" class="btn">Отправить</button>
+
+    <div class="status" id="status"></div>
+  </form>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Переключение тем ----------
+  var themeToggle = document.getElementById("themeToggle");
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+    try { localStorage.setItem("formTheme", theme); } catch (e) { /* приватный режим */ }
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem("formTheme"); } catch (e) { /* приватный режим */ }
+  applyTheme(saved || (prefersDark ? "dark" : "light"));
+
+  themeToggle.addEventListener("click", function () {
+    var current = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
+
+  // ---------- Элементы формы ----------
+  var form = document.getElementById("feedbackForm");
+  var nameInput = document.getElementById("name");
+  var emailInput = document.getElementById("email");
+  var messageInput = document.getElementById("message");
+  var consent = document.getElementById("consent");
+  var status = document.getElementById("status");
+  var charHint = document.getElementById("charHint");
+
+  var errors = {
+    name: document.getElementById("nameError"),
+    email: document.getElementById("emailError"),
+    message: document.getElementById("messageError")
+  };
+
+  // ---------- Валидация ----------
+
+  // Имя: только буквы, пробелы, дефис между словами и точки-апострофы.
+  // Запрещены @ ? + - % и любые цифры (латиница, кириллица и др.).
+  function validateName(value) {
+    if (!value.trim()) return "Поле «Имя» не может быть пустым";
+    if (/[0-9]/.test(value)) return "Имя не должно содержать цифры";
+    if (/[@?+\-%]/.test(value)) return "Имя не должно содержать символы @ ? + - %";
+    // Допустимы буквы (любые алфавиты), пробелы, ' . и внутренний дефис
+    if (!/^[^\d@?+\-%]+$/.test(value)) return "Имя содержит недопустимые символы";
+    return "";
+  }
+
+  // Email: латинские буквы, цифры, точка, подчёркивание, дефис; ровно один @; домен с точкой
+  function validateEmail(value) {
+    if (!value.trim()) return "Поле «Email» не может быть пустым";
+    if (!/@/.test(value)) return "Email должен содержать символ @";
+    if (/[^\x20-\x7E]/.test(value)) return "Email должен быть написан латинскими буквами";
+    var re = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+    if (!re.test(value.trim())) return "Введите корректный email латинскими буквами";
+    return "";
+  }
+
+  // Сообщение: минимум 15 значимых символов, не только пробелы
+  function validateMessage(value) {
+    if (!value.trim()) return "Поле «Сообщение» не может быть пустым";
+    var meaningful = value.replace(/\s/g, ""); // убираем все пробелы/переносы
+    if (meaningful.length < 15) {
+      return "Сообщение слишком короткое: минимум 15 символов без учёта пробелов";
+    }
+    return "";
+  }
+
+  function showError(el, msgEl, text) {
+    el.classList.toggle("invalid", !!text);
+    msgEl.textContent = text;
+    msgEl.classList.toggle("visible", !!text);
+  }
+
+  function checkField(input, validator) {
+    var msg = validator(input.value);
+    showError(input, errors[input.id], msg);
+    return !msg;
+  }
+
+  // Живая валидация после первой попытки отправки
+  var touched = false;
+  function liveCheck() {
+    if (!touched) return;
+    checkField(nameInput, validateName);
+    checkField(emailInput, validateEmail);
+    checkField(messageInput, validateMessage);
+  }
+
+  nameInput.addEventListener("input", liveCheck);
+  emailInput.addEventListener("input", liveCheck);
+  messageInput.addEventListener("input", function () {
+    var meaningful = messageInput.value.replace(/\s/g, "").length;
+    charHint.textContent = "Символов (без пробелов): " + meaningful + " / 15";
+    charHint.style.color = meaningful >= 15 ? "var(--success)" : "var(--text-soft)";
+    liveCheck();
+  });
+
+  // ---------- Отправка ----------
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    touched = true;
+
+    var okName = checkField(nameInput, validateName);
+    var okEmail = checkField(emailInput, validateEmail);
+    var okMessage = checkField(messageInput, validateMessage);
+
+    // Сброс предыдущего статуса
+    status.className = "status";
+
+    if (!okName || !okEmail || !okMessage) {
+      status.textContent = "Пожалуйста, исправьте ошибки в форме";
+      status.classList.add("error", "visible");
+      var firstInvalid = [nameInput, emailInput, messageInput].find(function (el) {
+        return el.classList.contains("invalid");
+      });
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    if (!consent.checked) {
+      status.textContent = "Отправка невозможна: нужно согласие на обработку данных — отметьте чекбокс";
+      status.classList.add("error", "visible");
+      return;
+    }
+
+    // Форма заполнена корректно
+    status.textContent = "Спасибо! Ваше сообщение отправлено ✉";
+    status.classList.add("success", "visible");
+    form.reset();
+    charHint.textContent = "Символов (без пробелов): 0 / 15";
+    charHint.style.color = "";
+    touched = false;
+    [nameInput, emailInput, messageInput].forEach(function (el) {
+      showError(el, errors[el.id], "");
+    });
+  });
+})();
+</script>
+</body>
+</html>
